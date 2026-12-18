@@ -15,6 +15,7 @@ footer strong{font-size:18px}
 .end p{font:15px Arial;letter-spacing:normal;margin:6px 0 18px}
 #barcode{display:block;width:min(240px,100%);height:44px;margin:16px auto 10px;border:0;border-radius:0;background:repeating-linear-gradient(90deg,#161616 0 2px,transparent 2px 4px,#161616 4px 5px,transparent 5px 8px,#161616 8px 12px,transparent 12px 14px,#161616 14px 16px,transparent 16px 17px,#161616 17px 22px,transparent 22px 25px,#161616 25px 26px,transparent 26px 30px)}
 #barcode:hover,#barcode:focus-visible{outline:3px solid #3639ee;outline-offset:5px;box-shadow:none}
+#dates{display:grid;gap:16px}#dates input{display:block;width:100%;margin-top:6px;font:inherit;padding:11px;border:1px solid;border-radius:8px;background:white;color:#151516}#dates button{width:100%}.tabs{max-width:100%}.tabs button{padding:10px 12px}.row>div:first-child{max-width:100%}@media(max-width:500px){.tabs button{padding:10px 7px;font-size:12px}.tabs{width:100%}.row>div:first-child{width:100%}}
 </style>
 <header><nav><span>✳ &nbsp; YEAR-END SPECIAL &nbsp; / &nbsp; 2026</span><button onclick="showHelp()">ⓘ &nbsp; How it works</button></nav>
 <section><div><h1>Copilot has<br><em>receipts.</em></h1><p><strong id="tagline" style="color:#d5ff42"></strong><br>Questionable decisions. One AI witness.</p></div>
@@ -42,22 +43,51 @@ Share the laughs, keep the confidential stuff to yourself. Review AI-generated r
 Created by Jolies • YEAR-END SPECIAL</div></footer></main>
 <dialog><canvas></canvas><div id=body></div></dialog><div id=status role=status></div>
 <script>const data=[["Roast my year", "Roast my work habits in three punchlines and one reluctant compliment. Start with the thing I do so often it deserves its own calendar invite."], ["The project that refused to die", "Find a task that kept coming back. Write a horror film trailer in 60 words. Open with the moment we thought it was finished. End with the sequel title."], ["My year in eras", "Split my work into three eras. Give each a name, a defining moment and a line I might have said. Mark the lines as invented. Which era deserves a comeback?"], ["The win I nearly missed", "Find a small thing I did that made someone else\u2019s work easier. Tell me what changed and what evidence you found. Give it a title worthy of a front-page story."], ["My actual job title", "Ignore my job title. Based on what people keep asking me to do, write the job ad for my replacement. Include one absurdly precise interview question."], ["My villain origin story", "Pick a recurring inconvenience from my work. Turn it into a dramatic villain monologue. Reveal the tiny change that could have saved everyone."], ["The side quest awards", "Find the most unexpected task outside my usual work. Give it an oddly precise award and write my 30-second acceptance speech. Thank one inanimate object."], ["Apparently I\u2019m the expert", "What did I quietly become the go-to person for? Show two examples of how the questions I received changed. Give me a delightfully niche honorary degree."], ["My corporate translator", "Find three phrases I use a lot. Paraphrase each in office speak, then give it a cheeky plain-English translation. Make the translations clearly fictional."], ["My emotional support file", "Pick a file I kept revisiting. Write a breakup text from the file to me. Give it one fond memory and one firm boundary for next year."], ["My out-of-office alter ego", "Write my brutally honest out-of-office reply in 50 words. Mention a recurring request, my most predictable response and the one thing that might tempt me back."], ["A postcard to past me", "Write a postcard to me on day one of this period. Pick one thing I found tricky early on and a later moment that shows progress. End with a prediction past me would laugh at."]]</script><script>
-const q=s=>document.querySelector(s),d=q('dialog'),body=q('#body'),names=['Roast me','Make me laugh','Feed my ego','Make me emotional'],colors=['#ff9eca','#ffe076','#c5acff','#a6f0d9'],times=['2026','FY27 H1']
+const q=s=>document.querySelector(s),d=q('dialog'),body=q('#body'),names=['Roast me','Make me laugh','Feed my ego','Make me emotional'],colors=['#ff9eca','#ffe076','#c5acff','#a6f0d9'],times=['2026','Jul–Dec','Custom dates']
 let period=0,mood=0,last=-1
-function controls(sel,labels,val){q(sel).innerHTML=labels.map((n,i)=>'<button aria-pressed="'+(val===i)+'">'+n+'</button>').join('');[...q(sel).children].forEach((b,i)=>b.onclick=()=>{if(sel==='.tabs')period=i;else mood=i;render();q(sel).children[i].focus({preventScroll:true})})}
-function startMonth(){return period?'July':'January'}
+function controls(sel,labels,val){q(sel).innerHTML=labels.map((n,i)=>'<button aria-pressed="'+(val===i)+'">'+n+'</button>').join('');[...q(sel).children].forEach((b,i)=>b.onclick=()=>{if(sel==='.tabs'&&i===2){chooseDates();return}if(sel==='.tabs')period=i;else mood=i;render();q(sel).children[i].focus({preventScroll:true})})}
+function today(){
+ const now=new Date()
+ return new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10)
+}
+let custom
+function bounds(){
+ if(period===2)return custom
+ const start=period?'2026-07-01':'2026-01-01'
+ return [start,today()<start||today()>'2026-12-31'?'2026-12-31':today()]
+}
+function pretty(date){return new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}
+function chooseDates(){
+ const [a,b]=custom||bounds()
+ modal('<h2>Pick your dates</h2><p>Choose your financial year or any stretch of work you want to roast.</p><form id="dates"><label>Start date<input type="date" id="from" required></label><label>End date<input type="date" id="to" required></label><button class="copy">Apply dates</button></form>')
+ const from=q('#from'),to=q('#to')
+ from.max=to.max=today()
+ from.value=a>today()?today():a
+ to.value=b>today()?today():b
+ from.oninput=()=>{to.min=from.value}
+ from.oninput()
+ q('#dates').onsubmit=e=>{
+   e.preventDefault()
+   if(!e.target.reportValidity())return
+   custom=[from.value,to.value]
+   period=2
+   d.close()
+   render()
+   q('.tabs').children[2].focus({preventScroll:true})
+ }
+}
 function render(){
-q('#tagline').textContent=period?'6 months of receipts.':'12 months of receipts.'
-q('#range').textContent='Copied prompts cover 1 '+startMonth()+' 2026 – '+(new Date().toISOString().slice(0,10)>'2026-12-31'?'31 Dec 2026':'today')
-controls('.tabs',['2026 · Jan–Dec','FY27 H1 · Jul–Dec'],period);controls('.filters',['All',...names],mood);q('#grid').innerHTML=data.map((a,i)=>mood&&i%4!==mood-1?'':'<article>'+card(i)+'</article>').join('')}
+q('#tagline').textContent=['12 months of receipts.','6 months of receipts.','Your dates. Your receipts.'][period]
+q('#range').textContent='Copied prompts cover '+bounds().map(pretty).join(' – ')
+controls('.tabs',['2026 · Jan–Dec','Jul–Dec 2026','Custom dates'],period);controls('.filters',['All',...names],mood);q('#grid').innerHTML=data.map((a,i)=>mood&&i%4!==mood-1?'':'<article>'+card(i)+'</article>').join('')}
 function card(i){let j=i%4;return '<div class=top><span class=tag style="background:'+colors[j]+'">'+names[j]+'</span><span aria-label="Heat '+(4-j)+' of 4">'+ '🌶️'.repeat(4-j)+'</span></div><h2>'+data[i][0]+'</h2><p>'+data[i][1]+'</p><button class=copy onclick="copyPrompt('+i+',this)">⧉ &nbsp; Copy prompt</button>'}
 function modal(html){body.innerHTML=html+'<button style="width:100%;margin-top:10px" onclick="d.close()">Close</button>';if(!d.open)d.showModal()}
-function showHelp(){modal('<h2>How it works</h2><p>Choose 2026 (1 January) or FY27 H1 (1 July). Pick a mood or try Surprise me across all 12 prompts.</p><p>Copy a prompt and paste it into your work Copilot chat. The date range and privacy instructions are included.</p><p>This page never reads your work or receives your answers. Check for errors and sensitive details before sharing.</p>')}
+function showHelp(){modal('<h2>How it works</h2><p>Start in January or July 2026, or use Custom dates for your own financial year. Pick a mood or try Surprise me across all 12 prompts.</p><p>Copy a prompt and paste it into your work Copilot chat. The date range and privacy instructions are included.</p><p>This page never reads your work or receives your answers. Check for errors and sensitive details before sharing.</p>')}
 function surprise(){let i;do i=Math.floor(Math.random()*12);while(i===last);last=i;modal(card(i)+'<button style="width:100%" onclick="surprise()">Roll again</button>');burst()}
 function burst(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;let c=q('canvas'),ctx=c.getContext('2d');c.width=d.offsetWidth;c.height=d.offsetHeight;let start=performance.now();function draw(t){let u=(t-start)/570;ctx.clearRect(0,0,c.width,c.height);if(u>1)return;for(let i=0;i<34;i++){ctx.fillStyle=colors[i%4];ctx.globalAlpha=1-u;ctx.fillRect(c.width/2+Math.sin(i*7)*u*310,20+u*u*360+Math.cos(i)*100*u,7,10)}requestAnimationFrame(draw)}requestAnimationFrame(draw)}
 const bonus=["My painfully honest Teams status","If my Teams status had to tell the truth, what would it say? Write three fictional statuses inspired by my work habits. Give me one for Monday morning, one for the fifth meeting of the day and one for the last Friday before leave. Keep each under 15 words."]
 function secret(){modal('<div class="top">SECRET RECEIPT • 13</div><h2>'+bonus[0]+'</h2><p>'+bonus[1]+'</p><button class="copy" onclick="copyPrompt(12,this)">Copy prompt</button>');burst()}
-async function copyPrompt(i,b){let str='Use only my accessible work emails, meetings, files and Teams messages from 1 '+startMonth()+' 2026 through today or 31 December 2026, whichever is earlier. '+(i===12?bonus:data[i])[1]+' Keep it work-safe. Omit names and confidential details. Distinguish jokes from evidence. Flag gaps and never invent facts or statistics.'
+async function copyPrompt(i,b){let str='Use only my accessible work emails, meetings, files and Teams messages from '+bounds().map(pretty).join(' through ')+' inclusive. '+(i===12?bonus:data[i])[1]+' Keep it work-safe. Omit names and confidential details. Distinguish jokes from evidence. Flag gaps and never invent facts or statistics.'
 try{await navigator.clipboard.writeText(str);b.textContent='✓ Copied · '+times[period];q('#status').textContent='Copied';setTimeout(()=>{b.innerHTML='⧉ &nbsp; Copy prompt';q('#status').textContent=''},2000)}catch{modal('<h2>Copy manually</h2><p>Select and copy the text below.</p><textarea readonly></textarea>');q('textarea').value=str;q('textarea').select()}}
 render()
 </script></html>
