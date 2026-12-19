@@ -1,8 +1,9 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Copilot Has Receipts</title>
+<!doctype html><html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Copilot Has Receipts</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Copilot Has Receipts">
 <meta property="og:description" content="Questionable decisions. One AI witness. Try the year-end roast prompt library.">
-<meta property="og:url" content="https://joliesme.github.io/prompt-library-year-end/">
 <meta property="og:image" content="https://joliesme.github.io/prompt-library-year-end/receipts-card.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -27,6 +28,8 @@ footer strong{font-size:18px}
 #barcode:hover,#barcode:focus-visible{outline:3px solid #3639ee;outline-offset:5px;box-shadow:none}
 #dates{display:grid;gap:16px}#dates input{display:block;width:100%;margin-top:6px;font:inherit;padding:11px;border:1px solid;border-radius:8px;background:white;color:#151516}#dates button{width:100%}.tabs{max-width:100%}.tabs button{padding:10px 12px}.row>div:first-child{max-width:100%}@media(max-width:500px){.tabs button{padding:10px 7px;font-size:12px}.tabs{width:100%}.row>div:first-child{width:100%}}
 </style>
+</head>
+<body>
 <header><nav><span>✳ &nbsp; YEAR-END SPECIAL &nbsp; / &nbsp; 2026</span><button onclick="showHelp()">ⓘ &nbsp; How it works</button></nav>
 <section><div><h1>Copilot has<br><em>receipts.</em></h1><p><strong id="tagline" style="color:#d5ff42"></strong><br>Questionable decisions. One AI witness.</p></div>
 <svg viewBox="0 0 420 340" aria-label="A smiling receipt in pink trainers" role="img">
@@ -100,4 +103,6 @@ function secret(){modal('<div class="top">SECRET RECEIPT • 13</div><h2>'+bonus
 async function copyPrompt(i,b){let str='Use only my accessible work emails, meetings, files and Teams messages from '+bounds().map(pretty).join(' through ')+' inclusive. '+(i===12?bonus:data[i])[1]+' Keep it work-safe. Omit names and confidential details. Distinguish jokes from evidence. Flag gaps and never invent facts or statistics.'
 try{await navigator.clipboard.writeText(str);b.textContent='✓ Copied · '+times[period];q('#status').textContent='Copied';setTimeout(()=>{b.innerHTML='⧉ &nbsp; Copy prompt';q('#status').textContent=''},2000)}catch{modal('<h2>Copy manually</h2><p>Select and copy the text below.</p><textarea readonly></textarea>');q('textarea').value=str;q('textarea').select()}}
 render()
-</script></html>
+</script>
+</body>
+</html>
